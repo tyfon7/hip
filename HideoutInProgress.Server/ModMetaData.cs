@@ -20,7 +20,7 @@ public record ModMetadata : IModMetadata
 
     public Dictionary<string, SemanticVersioning.Range> ModDependencies { get; init; }
 
-    public string Url { get; init; } = "https://github.com/mattpsvreis/hip";
+    public string Url { get; init; } = "https://github.com/tyfon7/hip";
 
     public bool HasPrepatcher { get; init; } = false;
 
