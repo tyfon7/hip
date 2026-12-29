@@ -1,14 +1,14 @@
-using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using EFT;
 using EFT.Hideout;
 using HarmonyLib;
-using SPT.Reflection.Patching;
+using Il2CppSystem.Collections.Generic;
+using SPTushonka.Reflection.Patching;
 
 namespace HideoutInProgress;
 
-// Specifically when called from WishlistManager, remove items with required count of 0 from the enumeration. 
+// Specifically when called from WishlistManager, remove items with required count of 0 from the enumeration.
 // This way they won't be tagged as hideout wishlist
 public static class WishlistPatches
 {
@@ -16,16 +16,17 @@ public static class WishlistPatches
 
     public static void Enable()
     {
-        new IsInWishlistPatch().Enable();
         new GetWishlistPatch().Enable();
+        new GetHideoutQolItemsPatch().Enable();
+        new IsInHideoutQolWishlistPatch().Enable();
         new RequirementsPatch().Enable();
     }
 
-    public class IsInWishlistPatch : ModulePatch
+    public class GetWishlistPatch : ModulePatch
     {
         protected override MethodBase GetTargetMethod()
         {
-            return AccessTools.Method(typeof(WishlistManager), nameof(WishlistManager.IsInWishlist));
+            return AccessTools.Method(typeof(WishlistManager), nameof(WishlistManager.GetWishlist));
         }
 
         [PatchPrefix]
@@ -41,11 +42,31 @@ public static class WishlistPatches
         }
     }
 
-    public class GetWishlistPatch : ModulePatch
+    public class GetHideoutQolItemsPatch : ModulePatch
     {
         protected override MethodBase GetTargetMethod()
         {
-            return AccessTools.Method(typeof(WishlistManager), nameof(WishlistManager.GetWishlist));
+            return AccessTools.Method(typeof(WishlistManager), nameof(WishlistManager.GetHideoutQolItems));
+        }
+
+        [PatchPrefix]
+        public static void Prefix()
+        {
+            InPatch = true;
+        }
+
+        [PatchPostfix]
+        public static void Postfix()
+        {
+            InPatch = false;
+        }
+    }
+
+    public class IsInHideoutQolWishlistPatch : ModulePatch
+    {
+        protected override MethodBase GetTargetMethod()
+        {
+            return AccessTools.Method(typeof(WishlistManager), nameof(WishlistManager.IsInHideoutQolWishlist));
         }
 
         [PatchPrefix]
@@ -78,8 +99,13 @@ public static class WishlistPatches
 
             // Normally this function just returns the entire Data. I remove item requirements with count = 0
             var requirements = __instance.Data.Where(r => r is not ItemRequirement itemRequirement || itemRequirement.BaseCount > 0);
+            var filtered = new List<Requirement>();
+            foreach (var requirement in requirements)
+            {
+                filtered.Add(requirement);
+            }
 
-            __result = requirements.GetEnumerator();
+            __result = filtered.GetEnumerator();
             return false;
         }
     }

@@ -1,7 +1,8 @@
 using System.Reflection;
 using EFT.Hideout;
 using HarmonyLib;
-using SPT.Reflection.Patching;
+using SPTushonka.Reflection.Patching;
+using UnityEngine;
 
 namespace HideoutInProgress;
 
@@ -16,9 +17,15 @@ public class ButtonPatch : ModulePatch
     public static void Postfix(RequirementsPanel __instance)
     {
         var areaScreen = __instance.GetComponentInParent<AreaScreenSubstrate>();
-        var backButton = areaScreen.transform.Find("Content/NextLevel/BottomPanel/CurrentLevelButton");
+        var backButton = areaScreen._currentLevelButton.transform;
+        var parent = __instance._itemContainer.parent;
 
-        var clone = UnityEngine.Object.Instantiate(backButton, __instance._itemContainer.parent, false);
+        if (parent.Find("HipTransferButton") != null)
+        {
+            return;
+        }
+
+        var clone = Object.Instantiate(backButton, parent, false);
         clone.name = "HipTransferButton";
         clone.SetSiblingIndex(__instance._itemContainer.GetSiblingIndex() + 1);
 

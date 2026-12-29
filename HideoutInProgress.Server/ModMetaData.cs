@@ -14,13 +14,13 @@ public record ModMetadata : IModMetadata
 
     public SemanticVersioning.Version Version { get; init; } = new(typeof(ModMetadata).Assembly.GetName().Version.ToString(3));
 
-    public SemanticVersioning.Range SptVersion { get; init; } = new("~4.1.0");
+    public SemanticVersioning.Range SptVersion { get; init; } = new("~5.0.0");
 
     public List<string> Incompatibilities { get; init; }
 
     public Dictionary<string, SemanticVersioning.Range> ModDependencies { get; init; }
 
-    public string Url { get; init; } = "https://github.com/tyfon7/hip";
+    public string Url { get; init; } = "https://github.com/mattpsvreis/hip";
 
     public bool HasPrepatcher { get; init; } = false;
 

@@ -3,7 +3,7 @@ using System.Reflection;
 using EFT.Hideout;
 using EFT.InventoryLogic;
 using HarmonyLib;
-using SPT.Reflection.Patching;
+using SPTushonka.Reflection.Patching;
 
 namespace HideoutInProgress;
 
@@ -11,7 +11,7 @@ public class LoadPatch : ModulePatch
 {
     protected override MethodBase GetTargetMethod()
     {
-        return AccessTools.Method(typeof(HideoutRepresentation), nameof(HideoutRepresentation.method_14));
+        return AccessTools.Method(typeof(HideoutRepresentation), nameof(HideoutRepresentation.PrepareAreaData));
     }
 
     [PatchPostfix]
@@ -29,7 +29,7 @@ public class LoadPatch : ModulePatch
             var itemRequirements = areaData.NextStage.Requirements.OfType<ItemRequirement>().Where(r => r.Item is not Money);
             foreach (var (templateId, count) in contributions ?? [])
             {
-                var requirement = itemRequirements.FirstOrDefault(r => r.Item.TemplateId == templateId);
+                var requirement = itemRequirements.FirstOrDefault(r => r.Item.StringTemplateId == templateId);
                 if (requirement != null)
                 {
                     requirement.BaseCount -= count;

@@ -1,12 +1,11 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Reflection;
 using System.Threading.Tasks;
 using Comfort.Common;
 using EFT.Hideout;
 using EFT.InventoryLogic;
 using EFT.UI;
-using HarmonyLib;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
@@ -14,8 +13,6 @@ namespace HideoutInProgress;
 
 public class TransferButton : MonoBehaviour, IPointerClickHandler
 {
-    private static readonly FieldInfo UIField = AccessTools.Field(typeof(UIElement), "UI");
-
     private static readonly EAreaStatus[] InteractableStatuses =
     [
         EAreaStatus.LockedToConstruct,
@@ -29,23 +26,27 @@ public class TransferButton : MonoBehaviour, IPointerClickHandler
 
     private DefaultUIButton _button;
 
-    public void Init(AreaData areaData, List<Requirement> requirements)
+    public TransferButton(IntPtr pointer) : base(pointer)
+    {
+    }
+
+    public void Init(AreaData areaData, IEnumerable<Requirement> requirements)
     {
         _areaData = areaData;
 
         _button = GetComponent<DefaultUIButton>();
         _button.SetHeaderText("HideoutInteractions/TransferItems");
 
-        var ui = (UIParent)UIField.GetValue(_button);
+        var ui = _button.UI;
 
         // Items only, and not money (money is all or nothing)
         _itemRequirements = requirements.OfType<ItemRequirement>().Where(r => r.Item is not Money).ToArray();
         foreach (var itemRequirement in _itemRequirements)
         {
-            ui.AddDisposable(itemRequirement.OnFulfillmentChange.Subscribe(UpdateInteractable));
+            ui.AddDisposable(itemRequirement.OnFulfillmentChange.Subscribe((Il2CppSystem.Action)UpdateInteractable));
         }
 
-        ui.AddDisposable(areaData.StatusUpdated.Subscribe(UpdateInteractable));
+        ui.AddDisposable(areaData.StatusUpdated.Subscribe((Il2CppSystem.Action)UpdateInteractable));
 
         gameObject.SetActive(true);
         UpdateInteractable();
@@ -98,20 +99,20 @@ public class TransferButton : MonoBehaviour, IPointerClickHandler
         var hideout = Singleton<HideoutRepresentation>.Instance;
 
         // Get items that satisfy requirements. This doesn't check that it *fully* fulfills requirements
-        List<HideoutItemReference> hideoutItems = hideout.GetItemReferences(_itemRequirements);
+        var hideoutItems = hideout.GetItemReferences(_itemRequirements);
 
         // Do the client side delete operations
         var deleteOperations = hideout.ResolveReferenceAction(hideoutItems);
         if (!await HipServer.Contribute(_areaData.Template.Type, hideoutItems.ToArray()))
         {
-            deleteOperations.RollBack();
+            deleteOperations.RollBackAll();
             return;
         }
 
         UpdateRequirements(hideoutItems);
 
         // Recalc various hideout things
-        hideout.method_24();
+        hideout.RecalculatePlayerItems();
 
         Plugin.WishlistExtendedForceRebuild();
     }
@@ -120,7 +121,7 @@ public class TransferButton : MonoBehaviour, IPointerClickHandler
     {
         foreach (var transferredItem in transferredItems)
         {
-            var requirement = _itemRequirements.Single(r => r.TemplateId == transferredItem.Item.TemplateId);
+            var requirement = _itemRequirements.Single(r => r.TemplateId == transferredItem.Item.StringTemplateId);
             requirement.BaseCount -= transferredItem.Count;
             requirement.Retest();
         }

@@ -1,7 +1,9 @@
 using System.Reflection;
 using EFT.Hideout;
+using EFT.InventoryLogic;
+using EFT.UI;
 using HarmonyLib;
-using SPT.Reflection.Patching;
+using SPTushonka.Reflection.Patching;
 
 namespace HideoutInProgress;
 
@@ -9,17 +11,28 @@ public class CountPatch : ModulePatch
 {
     protected override MethodBase GetTargetMethod()
     {
-        return AccessTools.Method(typeof(ItemRequirementPanel.CG_Show), nameof(ItemRequirementPanel.CG_Show.method_0));
+        return AccessTools.Method(typeof(ItemRequirementPanel), nameof(ItemRequirementPanel.Show));
     }
 
     [PatchPostfix]
-    public static void PatchPostfix(ItemRequirementPanel.CG_Show __instance)
+    public static void Postfix(ItemRequirementPanel __instance, Requirement requirement, bool ignoreFulfillment)
     {
-        if (!__instance.ignoreFulfillment && __instance.itemRequirement.IntCount > 0)
+        if (requirement is not ItemRequirement itemRequirement)
         {
             return;
         }
 
-        __instance.itemRequirementPanel_0._itemIconViewFactory.SetCounterText(" ");
+        void HideZeroCount()
+        {
+            if (!ignoreFulfillment && itemRequirement.IntCount > 0)
+            {
+                return;
+            }
+
+            __instance._itemIconViewFactory.SetCounterText(" ");
+        }
+
+        HideZeroCount();
+        __instance.UI.AddDisposable(itemRequirement.OnFulfillmentChange.Subscribe((Il2CppSystem.Action)HideZeroCount));
     }
 }

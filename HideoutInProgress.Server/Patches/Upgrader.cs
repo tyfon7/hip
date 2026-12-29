@@ -3,8 +3,10 @@ using HarmonyLib;
 using SPTarkov.DI.Annotations;
 using SPTarkov.Reflection.Patching;
 using SPTarkov.Server.Core.Controllers;
+using SPTarkov.Server.Core.Models.Common;
 using SPTarkov.Server.Core.Models.Eft.Common;
 using SPTarkov.Server.Core.Models.Eft.Hideout;
+using SPTarkov.Server.Core.Models.Eft.ItemEvent;
 
 namespace HideoutInProgress.Server;
 
@@ -24,11 +26,11 @@ public class StartUpgradePatch : AbstractPatch
     }
 
     [PatchPrefix]
-    public static void Prefix(PmcData pmcData, HideoutUpgradeRequestData request)
+    public static void Prefix(PmcData pmcData, HideoutUpgradeRequestData request, MongoId sessionID, ItemEventRouterResponse output)
     {
         var profileData = ProfileDataHelper.GetProfileData(pmcData.Id.Value);
 
-        if (profileData.AreaProgresses.Remove(request.AreaType.Value))
+        if (request.AreaType.HasValue && profileData.AreaProgresses.Remove(request.AreaType.Value))
         {
             ProfileDataHelper.SaveProfileData(pmcData.Id.Value);
         }
