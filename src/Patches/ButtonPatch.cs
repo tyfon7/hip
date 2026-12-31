@@ -1,7 +1,7 @@
 using System.Reflection;
 using EFT.Hideout;
 using HarmonyLib;
-using SPT.Reflection.Patching;
+using SPTushonka.Reflection.Patching;
 
 namespace HideoutInProgress;
 
@@ -15,7 +15,8 @@ public class ButtonPatch : ModulePatch
     [PatchPostfix]
     public static void Postfix(RequirementsPanel __instance)
     {
-        var areaScreen = __instance.GetComponentInParent<AreaScreenSubstrate>();
+        // The screen is inactive if this refreshes while another screen is on top, e.g. receiving items in messages
+        var areaScreen = __instance.GetComponentInParent<AreaScreenSubstrate>(true);
         var backButton = areaScreen.transform.Find("Content/NextLevel/BottomPanel/CurrentLevelButton");
 
         var clone = UnityEngine.Object.Instantiate(backButton, __instance._itemContainer.parent, false);

@@ -1,15 +1,15 @@
 <Project>
+  <Import Project="Shared.props.user" Condition="Exists('Shared.props.user')" />
+
   <PropertyGroup>
-    <Version>3.0.0</Version>
-    <SPTPath>$(MSBuildThisFileDirectory)..\..\..\..\SPT\4.1</SPTPath>
-    <FikaPath>$(MSBuildThisFileDirectory)..\..\..\..\SPT\Fika</FikaPath>
-    <AssemblySearchPaths>
-      $(SPTPath)\EscapeFromTarkov_Data\Managed;
-      $(SPTPath)\BepInEx\plugins\spt;
-      $(FikaPath);
-      $(AssemblySearchPaths)
-    </AssemblySearchPaths>
+    <Version>4.0.0</Version>
+    <BepInExPluginGuid>com.tyfon.hideoutinprogress</BepInExPluginGuid>
+    <!-- SPTPath must be set, recommend putting it in a Shared.props.user file -->
   </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="BepInEx.PluginInfoProps" Version="1.*" PrivateAssets="all" />
+  </ItemGroup>
 
   <ItemGroup>
     <DeployTarget Include="Default">

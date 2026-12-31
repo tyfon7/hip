@@ -5,7 +5,7 @@ namespace HideoutInProgress.Server;
 
 public record ModMetadata : IModMetadata
 {
-    public string ModGuid { get; init; } = "com.tyfon.hideoutinprogress";
+    public string ModGuid { get; init; } = PluginInfo.PLUGIN_GUID;
     public string Name { get; init; } = "Hideout In Progress";
 
     public string Author { get; init; } = "Tyfon";
@@ -14,7 +14,7 @@ public record ModMetadata : IModMetadata
 
     public SemanticVersioning.Version Version { get; init; } = new(typeof(ModMetadata).Assembly.GetName().Version.ToString(3));
 
-    public SemanticVersioning.Range SptVersion { get; init; } = new("~4.1.0");
+    public SemanticVersioning.Range SptVersion { get; init; } = new("~5.0.0");
 
     public List<string> Incompatibilities { get; init; }
 

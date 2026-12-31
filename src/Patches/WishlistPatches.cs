@@ -1,10 +1,10 @@
-using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using EFT;
 using EFT.Hideout;
 using HarmonyLib;
-using SPT.Reflection.Patching;
+using SPTushonka.Reflection.Il2Cpp;
+using SPTushonka.Reflection.Patching;
 
 namespace HideoutInProgress;
 
@@ -16,16 +16,16 @@ public static class WishlistPatches
 
     public static void Enable()
     {
-        new IsInWishlistPatch().Enable();
+        new IsInHideoutWishlistPatch().Enable();
         new GetWishlistPatch().Enable();
         new RequirementsPatch().Enable();
     }
 
-    public class IsInWishlistPatch : ModulePatch
+    public class IsInHideoutWishlistPatch : ModulePatch
     {
         protected override MethodBase GetTargetMethod()
         {
-            return AccessTools.Method(typeof(WishlistManager), nameof(WishlistManager.IsInWishlist));
+            return AccessTools.Method(typeof(WishlistManager), nameof(WishlistManager.IsInHideoutQolWishlist));
         }
 
         [PatchPrefix]
@@ -69,7 +69,7 @@ public static class WishlistPatches
         }
 
         [PatchPrefix]
-        public static bool Prefix(RelatedRequirements __instance, ref IEnumerator<Requirement> __result)
+        public static bool Prefix(RelatedRequirements __instance, ref Il2CppCollections.IEnumerator<Requirement> __result)
         {
             if (!InPatch)
             {
@@ -79,7 +79,7 @@ public static class WishlistPatches
             // Normally this function just returns the entire Data. I remove item requirements with count = 0
             var requirements = __instance.Data.Where(r => r is not ItemRequirement itemRequirement || itemRequirement.BaseCount > 0);
 
-            __result = requirements.GetEnumerator();
+            __result = requirements.ToIl2CppList().Cast<Il2CppCollections.IEnumerable<Requirement>>().GetEnumerator();
             return false;
         }
     }

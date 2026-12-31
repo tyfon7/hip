@@ -1,6 +1,6 @@
 ﻿using BepInEx;
-using BepInEx.Bootstrap;
 using BepInEx.Logging;
+using BepInEx.Unity.IL2CPP;
 using Comfort.Common;
 using EFT;
 using EFT.Hideout;
@@ -8,14 +8,12 @@ using EFT.UI;
 
 namespace HideoutInProgress;
 
-[BepInPlugin("com.tyfon.hideoutinprogress", PluginInfo.PLUGIN_NAME, PluginInfo.PLUGIN_VERSION)]
-public class Plugin : BaseUnityPlugin
+[BepInPlugin(PluginInfo.PLUGIN_GUID, PluginInfo.PLUGIN_NAME, PluginInfo.PLUGIN_VERSION)]
+public class Plugin : BasePlugin
 {
     public static Plugin Instance;
 
-    public new ManualLogSource Logger => base.Logger;
-
-    public void Awake()
+    public override void Load()
     {
         Instance = this;
 
@@ -24,6 +22,7 @@ public class Plugin : BaseUnityPlugin
         new LoadPatch().Enable();
         new ButtonPatch().Enable();
         new CountPatch().Enable();
+        new LevelPatch().Enable();
         new UpgradePatch().Enable();
 
         WishlistPatches.Enable();
@@ -37,7 +36,7 @@ public class Plugin : BaseUnityPlugin
 
     public static void WishlistExtendedForceRebuild()
     {
-        if (Chainloader.PluginInfos.ContainsKey("com.zgfuedkx.wishlistextended"))
+        if (IL2CPPChainloader.Instance.Plugins.ContainsKey("com.zgfuedkx.wishlistextended"))
         {
             Singleton<HideoutRepresentation>.Instance.FireUpdateArea(); // Will invalidate their cache
 
