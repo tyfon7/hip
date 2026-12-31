@@ -23,6 +23,11 @@
     <PackageReference Include="SPTushonka.Modules" Version="5.0.0" IncludeAssets="compile" PrivateAssets="all" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Not a real reference, just makes sure the server is in dist before zipping -->
+    <ProjectReference Include="HideoutInProgress.Server\HideoutInProgress.Server.csproj" ReferenceOutputAssembly="false" Private="false" />
+  </ItemGroup>
+
   <Target Name="PostBuildRelease" AfterTargets="PostBuildEvent"
     Condition="'$(Configuration)'=='Release'">
     <Exec
