@@ -36,6 +36,12 @@ public class CountPatch : ModulePatch
 
     private static void UpdateCounterText(ItemRequirementPanel panel, ItemRequirement itemRequirement, EAreaType areaType, bool ignoreFulfillment)
     {
+        // The game already shows the reduced count
+        if (Settings.DisplayStyle.Value == ContributionDisplay.ReduceRequired)
+        {
+            return;
+        }
+
         int contributed = GetContributed(itemRequirement, areaType);
 
         // If contributions are 0, render as normal

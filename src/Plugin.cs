@@ -1,5 +1,4 @@
 ﻿using BepInEx;
-using BepInEx.Logging;
 using BepInEx.Unity.IL2CPP;
 using Comfort.Common;
 using EFT;
@@ -17,7 +16,7 @@ public class Plugin : BasePlugin
     {
         Instance = this;
 
-        // Settings.Init(Config);
+        Settings.Init(Config);
 
         new LoadPatch().Enable();
         new ButtonPatch().Enable();
