@@ -2,7 +2,7 @@
   <Import Project="Shared.props.user" Condition="Exists('Shared.props.user')" />
 
   <PropertyGroup>
-    <Version>4.0.0</Version>
+    <Version>4.0.1</Version>
     <BepInExPluginGuid>com.tyfon.hideoutinprogress</BepInExPluginGuid>
     <!-- SPTPath must be set, recommend putting it in a Shared.props.user file -->
   </PropertyGroup>
